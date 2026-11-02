@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(ADMIN)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Car {
+  id               String       @id @default(cuid())
+  make             String
+  model            String
+  variant          String?
+  slug             String       @unique
+  year             Int
+  price            Int
+  mileage          Int
+  fuelType         String
+  transmission     String
+  bodyType         String
+  engine           String?
+  color            String?
+  registrationYear Int?
+  owners           Int?
+  insurance        String?
+  description      String?
+  location         String?
+  availability     Availability @default(AVAILABLE)
+  featured         Boolean      @default(false)
+  stockId          String?      @unique
+  isDemo           Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  features         CarFeature[]
+  images           CarImage[]
+  enquiries        Enquiry[]
+
+  @@index([make, model])
+  @@index([availability, featured])
+  @@index([bodyType])
+  @@index([fuelType])
+  @@index([price])
+  @@index([year])
+  @@index([createdAt])
+}
+
+model CarImage {
+  id        String  @id @default(cuid())
+  carId     String
+  imageUrl  String
+  publicId  String
+  sortOrder Int     @default(0)
+  isPrimary Boolean @default(false)
+  car       Car     @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@index([carId, sortOrder])
+}
+
+model CarFeature {
+  id      String @id @default(cuid())
+  carId   String
+  feature String
+  car     Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@unique([carId, feature])
+}
+
+model Enquiry {
+  id               String        @id @default(cuid())
+  carId            String?
+  customerName     String
+  phone            String
+  email            String?
+  message          String
+  preferredContact ContactMethod @default(PHONE)
+  status           EnquiryStatus @default(NEW)
+  type             EnquiryType   @default(ENQUIRY)
+  emailSentAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  car              Car?          @relation(fields: [carId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([carId])
+}
+
+model BusinessSettings {
+  id                  Int     @id @default(1)
+  businessName        String
+  phone               String
+  whatsapp            String
+  email               String
+  address             String
+  mapsUrl             String?
+  instagramUrl        String
+  openingHours        Json
+  socialLinks         Json    @default("[]")
+  homepageHeadline    String?
+  homepageSubheadline String?
+  showSoldCars        Boolean @default(true)
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum Availability {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  FOLLOW_UP
+  CLOSED
+}
+
+enum EnquiryType {
+  ENQUIRY
+  CALLBACK
+  CONTACT
+}
+
+enum ContactMethod {
+  PHONE
+  WHATSAPP
+  EMAIL
+}

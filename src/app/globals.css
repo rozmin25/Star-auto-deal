@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-surface text-fg antialiased; }
+
+/* Keyboard users always see where they are. */
+:focus-visible { outline: 2px solid #B8955B; outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+html { scroll-padding-top: 1rem; }
+
+/* Respect the "reduce motion" setting of the visitor's device. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
